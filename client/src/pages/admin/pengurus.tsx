@@ -5,21 +5,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Plus, Search, Pencil, Trash2, MoreHorizontal } from "lucide-react";
-import { mockOfficers } from "@/lib/mock-data";
 import { useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { useData } from "@/lib/data-context";
 
 export default function AdminPengurus() {
+  const { officers, setOfficers } = useData(); // USE CONTEXT
   const [searchTerm, setSearchTerm] = useState("");
-  const [officers, setOfficers] = useState(mockOfficers);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingOfficer, setEditingOfficer] = useState<any>(null);
-  
-  // Form State
   const [formData, setFormData] = useState({ name: "", position: "", image: "" });
-
   const { toast } = useToast();
 
   const handleDelete = (id: number, name: string) => {
@@ -32,9 +29,9 @@ export default function AdminPengurus() {
 
   const handleAdd = () => {
     const newOfficer = {
-      id: officers.length + 1,
+      id: officers.length > 0 ? Math.max(...officers.map(o => o.id)) + 1 : 1,
       ...formData,
-      image: formData.image || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80" // Default image if empty
+      image: formData.image || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80"
     };
     setOfficers([...officers, newOfficer]);
     setFormData({ name: "", position: "", image: "" });

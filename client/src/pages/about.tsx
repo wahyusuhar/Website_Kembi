@@ -3,9 +3,11 @@ import Footer from "@/components/layout/footer";
 import PageHeader from "@/components/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { mockAdvisors } from "@/lib/mock-data";
+import { useData } from "@/lib/data-context";
 
 export default function About() {
+  const { advisors } = useData(); // USE CONTEXT
+
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Navbar />
@@ -133,7 +135,7 @@ export default function About() {
             <TabsContent value="pembina" className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               <h2 className="text-3xl font-heading font-bold text-gray-900 mb-8 text-center">Dewan Pembina KEMBI</h2>
               <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                {mockAdvisors.map((advisor) => (
+                {advisors.map((advisor) => (
                   <Card key={advisor.id} className="overflow-hidden hover:shadow-lg transition-shadow border-t-4 border-t-primary">
                     <CardContent className="p-0 flex flex-col md:flex-row items-center md:items-start gap-6 p-6">
                       <div className="w-24 h-24 rounded-full overflow-hidden shrink-0 border-2 border-gray-100">

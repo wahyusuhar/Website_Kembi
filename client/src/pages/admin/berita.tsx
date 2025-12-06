@@ -7,14 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Pencil, Trash2, MoreHorizontal } from "lucide-react";
-import { mockNews } from "@/lib/mock-data";
 import { useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { useData } from "@/lib/data-context";
 
 export default function AdminBerita() {
+  const { news, setNews } = useData(); // USE CONTEXT
   const [searchTerm, setSearchTerm] = useState("");
-  const [news, setNews] = useState(mockNews);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<any>(null);
@@ -39,12 +39,12 @@ export default function AdminBerita() {
 
   const handleAdd = () => {
     const newItem = {
-      id: news.length + 1,
+      id: news.length > 0 ? Math.max(...news.map(n => n.id)) + 1 : 1, // Safe ID generation
       ...formData,
       date: new Date().toISOString().split('T')[0],
       image: formData.image || "https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80"
     };
-    setNews([...news, newItem]);
+    setNews([newItem, ...news]); // Add to beginning
     setFormData({ title: "", category: "Organisasi", author: "", summary: "", content: "", image: "" });
     setIsAddOpen(false);
     toast({ title: "Berhasil", description: "Berita berhasil dipublikasikan." });

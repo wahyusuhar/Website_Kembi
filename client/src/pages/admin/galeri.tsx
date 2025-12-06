@@ -7,17 +7,10 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
-
-// Mock Gallery Data
-const initialGallery = [
-  { id: 1, title: "Pelantikan 2025", image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&q=80" },
-  { id: 2, title: "Baksos Desa", image: "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&q=80" },
-  { id: 3, title: "Seminar Nasional", image: "https://images.unsplash.com/photo-1475721027767-96625897c027?w=800&q=80" },
-  { id: 4, title: "Rapat Kerja", image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=80" },
-];
+import { useData } from "@/lib/data-context";
 
 export default function AdminGaleri() {
-  const [gallery, setGallery] = useState(initialGallery);
+  const { gallery, setGallery } = useData(); // USE CONTEXT
   const { toast } = useToast();
   const [formData, setFormData] = useState({ title: "", image: "" });
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -32,7 +25,7 @@ export default function AdminGaleri() {
 
   const handleAdd = () => {
     const newItem = {
-      id: gallery.length + 1,
+      id: gallery.length > 0 ? Math.max(...gallery.map(g => g.id)) + 1 : 1,
       title: formData.title,
       image: formData.image || "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&q=80"
     };

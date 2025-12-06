@@ -6,15 +6,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Pencil, Trash2, MoreHorizontal, Calendar } from "lucide-react";
-import { mockProgramKerja } from "@/lib/mock-data";
 import { useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useData } from "@/lib/data-context";
 
 export default function AdminProker() {
+  const { programs, setPrograms } = useData(); // USE CONTEXT
   const [searchTerm, setSearchTerm] = useState("");
-  const [prokers, setProkers] = useState(mockProgramKerja);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingProker, setEditingProker] = useState<any>(null);
@@ -29,7 +29,7 @@ export default function AdminProker() {
   });
 
   const handleDelete = (id: number, title: string) => {
-    setProkers(prokers.filter(p => p.id !== id));
+    setPrograms(programs.filter(p => p.id !== id));
     toast({
       title: "Program Dihapus",
       description: `${title} telah dihapus dari daftar program kerja.`,
@@ -38,12 +38,12 @@ export default function AdminProker() {
 
   const handleAdd = () => {
     const newProker = {
-      id: prokers.length + 1,
+      id: programs.length > 0 ? Math.max(...programs.map(p => p.id)) + 1 : 1,
       ...formData,
       image: formData.image || "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&q=80",
       status: formData.status as any
     };
-    setProkers([...prokers, newProker]);
+    setPrograms([...programs, newProker]);
     setFormData({ title: "", date: "", status: "Upcoming", description: "", image: "" });
     setIsAddOpen(false);
     toast({ title: "Berhasil", description: "Program kerja baru disimpan." });
@@ -62,14 +62,14 @@ export default function AdminProker() {
   };
 
   const handleUpdate = () => {
-    setProkers(prokers.map(p => p.id === editingProker.id ? { ...p, ...formData, status: formData.status as any } : p));
+    setPrograms(programs.map(p => p.id === editingProker.id ? { ...p, ...formData, status: formData.status as any } : p));
     setIsEditOpen(false);
     setEditingProker(null);
     setFormData({ title: "", date: "", status: "Upcoming", description: "", image: "" });
     toast({ title: "Berhasil", description: "Program kerja berhasil diperbarui." });
   };
 
-  const filteredProker = prokers.filter(p => 
+  const filteredProker = programs.filter(p => 
     p.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 

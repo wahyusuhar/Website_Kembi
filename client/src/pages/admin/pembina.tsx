@@ -5,14 +5,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Plus, Search, Pencil, Trash2, MoreHorizontal } from "lucide-react";
-import { mockAdvisors } from "@/lib/mock-data";
 import { useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { useData } from "@/lib/data-context";
 
 export default function AdminPembina() {
+  const { advisors, setAdvisors } = useData(); // USE CONTEXT
   const [searchTerm, setSearchTerm] = useState("");
-  const [advisors, setAdvisors] = useState(mockAdvisors);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingAdvisor, setEditingAdvisor] = useState<any>(null);
@@ -34,7 +34,7 @@ export default function AdminPembina() {
 
   const handleAdd = () => {
     const newAdvisor = {
-      id: advisors.length + 1,
+      id: advisors.length > 0 ? Math.max(...advisors.map(a => a.id)) + 1 : 1,
       ...formData,
       image: formData.image || "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=800&q=80"
     };

@@ -3,7 +3,7 @@ import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Calendar, Users, Award, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
-import { mockNews, mockProgramKerja } from "@/lib/mock-data";
+import { useData } from "@/lib/data-context";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 
@@ -34,7 +34,12 @@ const heroSlides = [
 ];
 
 export default function Home() {
+  const { news, programs } = useData(); // USE CONTEXT
   const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Take latest 3 items
+  const recentNews = news.slice(0, 2);
+  const recentPrograms = programs.slice(0, 3);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -200,7 +205,7 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {mockProgramKerja.map((proker) => (
+            {recentPrograms.map((proker) => (
               <div key={proker.id} className="group bg-white rounded-xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
                 <div className="h-48 overflow-hidden relative">
                   <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-primary z-10">
@@ -245,7 +250,7 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-2 gap-10">
-            {mockNews.map((item) => (
+            {recentNews.map((item) => (
               <div key={item.id} className="flex flex-col md:flex-row gap-6 items-start group">
                 <div className="w-full md:w-48 h-48 shrink-0 rounded-lg overflow-hidden">
                   <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />

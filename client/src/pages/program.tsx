@@ -5,16 +5,17 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, ArrowRight } from "lucide-react";
-import { mockProgramKerja } from "@/lib/mock-data";
+import { useData } from "@/lib/data-context";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 export default function Program() {
+  const { programs } = useData(); // USE CONTEXT
   const [filter, setFilter] = useState<"All" | "Upcoming" | "Ongoing" | "Completed">("All");
 
   const filteredPrograms = filter === "All" 
-    ? mockProgramKerja 
-    : mockProgramKerja.filter(p => p.status === filter);
+    ? programs 
+    : programs.filter(p => p.status === filter);
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">

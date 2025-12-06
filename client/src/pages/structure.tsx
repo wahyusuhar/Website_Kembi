@@ -2,7 +2,7 @@ import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import PageHeader from "@/components/ui/page-header";
 import { Card, CardContent } from "@/components/ui/card";
-import { mockOfficers } from "@/lib/mock-data";
+import { useData } from "@/lib/data-context";
 
 const OfficerCard = ({ officer }: { officer: any }) => (
   <div className="flex flex-col items-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-all w-48 z-10 relative group">
@@ -15,10 +15,12 @@ const OfficerCard = ({ officer }: { officer: any }) => (
 );
 
 export default function Structure() {
-  const ketua = mockOfficers.find(o => o.position === "Ketua Umum");
-  const wakil = mockOfficers.find(o => o.position === "Wakil Ketua");
-  const sekjen = mockOfficers.find(o => o.position === "Sekretaris Jenderal");
-  const bendahara = mockOfficers.find(o => o.position === "Bendahara Umum");
+  const { officers } = useData(); // USE CONTEXT
+  
+  const ketua = officers.find(o => o.position === "Ketua Umum");
+  const wakil = officers.find(o => o.position === "Wakil Ketua");
+  const sekjen = officers.find(o => o.position === "Sekretaris Jenderal");
+  const bendahara = officers.find(o => o.position === "Bendahara Umum");
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">

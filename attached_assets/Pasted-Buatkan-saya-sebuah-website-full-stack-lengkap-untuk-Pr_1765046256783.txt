@@ -1,0 +1,232 @@
+Buatkan saya sebuah website full-stack lengkap untuk Profil Keluarga Mahasiswa Jambi (KEMBI) dengan spesifikasi berikut.
+Website harus bisa langsung siap dipakai, seluruh fitur admin berfungsi, dan 100% dapat di-deploy di Vercel tanpa backend terpisah.
+
+🟦 1. Tujuan Website
+
+Menampilkan profil organisasi KEMBI.
+
+Menampilkan struktur kepengurusan, program kerja, berita, galeri foto, profil pembina, pendaftaran member baru, dan halaman kontak.
+
+Website harus modern, responsif, scalable, dan mudah dikembangkan.
+
+🟦 2. Teknologi yang digunakan
+Frontend
+
+Next.js (WAJIB karena backend digabung supaya bisa deploy full ke Vercel)
+
+TypeScript
+
+TailwindCSS
+
+shadcn/ui
+
+Axios untuk komunikasi API
+
+Backend
+
+(disatukan dalam Next.js API Routes, tanpa Express, tanpa Render/Railway)
+
+Next.js API Routes
+
+TypeScript
+
+JWT Authentication
+
+bcrypt untuk hashing password
+
+Database
+
+Prisma ORM
+
+PostgreSQL / MySQL di NeonDB / PlanetScale (kompatibel Vercel)
+
+🟦 3. Fitur Frontend (User)
+Buat tampilan yang clean, modern, elegan, dan responsif.
+Halaman Beranda
+
+Hero section
+
+Visi misi KEMBI
+
+Tagline
+
+Halaman Profil KEMBI
+
+Sejarah
+
+Visi misi lengkap
+
+Makna logo
+
+Halaman Profil Pembina
+
+Foto pembina
+
+Nama, jabatan, dan deskripsi
+
+Halaman Struktur Kepengurusan
+
+Tampilkan dalam format flowchart card style
+
+Menampilkan:
+
+Ketua
+
+Wakil
+
+Sekretaris
+
+Bendahara
+
+Dokumentasi
+
+Setiap elemen memiliki foto, nama, dan jabatan
+
+Halaman Program Kerja
+
+List program kerja
+
+Halaman detail
+
+Halaman Berita/Artikel
+Halaman Galeri Foto
+Halaman Kontak
+
+Form kirim pesan → tersimpan ke database melalui API Route
+
+Halaman Pendaftaran Member Baru
+
+Form pendaftaran member
+
+Disimpan ke database
+
+Halaman Login Admin
+🟦 4. Dashboard Admin (Semua Fitur WAJIB Berfungsi)
+
+Dashboard menampilkan:
+
+Total pengurus
+
+Total pesan masuk
+
+Statistik kecil (opsional)
+
+CRUD Lengkap:
+
+CRUD Pengurus
+
+CRUD Program Kerja
+
+CRUD Berita
+
+CRUD Galeri
+
+CRUD Pembina
+
+CRUD Member Baru
+
+Kelola pesan masuk
+
+Setiap CRUD harus memiliki:
+
+List tabel
+
+Tambah data
+
+Edit data
+
+Delete data
+
+Upload gambar memakai UploadThing / Cloudinary (kompatibel Vercel)
+
+🟦 5. Backend (Next.js API Routes)
+
+API wajib dibangun dengan struktur rapi:
+
+/api/auth/login (JWT)
+
+/api/pengurus
+
+/api/proker
+
+/api/berita
+
+/api/galeri
+
+/api/pembina
+
+/api/member
+
+/api/pesan
+
+Wajib memiliki:
+
+Validasi input
+
+Middleware JWT
+
+Error handling rapi
+
+Upload gambar via UploadThing / Cloudinary
+
+🟦 6. Output yang harus diberikan
+
+Hasilkan seluruh proyek lengkap, termasuk:
+
+Struktur folder lengkap Next.js (frontend + backend API)
+
+Semua file API Routes (CRUD lengkap + Auth)
+
+File konfigurasi:
+
+.env.example
+
+schema.prisma
+
+Middleware Auth
+
+Config UploadThing/Cloudinary
+
+Komponen UI menggunakan Tailwind + shadcn/ui
+
+Perintah untuk menjalankan proyek lokal:
+
+npm install
+npx prisma migrate dev
+npm run dev
+
+
+Instruksi deploy langsung ke Vercel
+
+🟦 7. Kriteria Desain
+
+Pilih warna modern yang tidak mencolok, misalnya:
+
+Navy + Putih + Abu
+
+Atau warna modern lain yang cocok untuk organisasi
+
+Desain clean, profesional, fresh
+
+Navigasi responsif
+
+Dashboard admin:
+
+Sidebar minimalis
+
+Tabel modern
+
+Card elegan
+
+🟦 8. Ekstra
+
+Buatkan logo simpel bertema KEMBI
+
+Tambahkan dummy data lengkap
+
+Pastikan 100% kompatibel dengan Vercel
+
+🟦 9. FINAL OUTPUT
+
+Pastikan seluruh fitur di halaman user memiliki kontrol penuh dari halaman admin.
+Berikan seluruh kode lengkap, jelas, bersih, tersusun rapi, dan siap langsung di-deploy di Vercel.

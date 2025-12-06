@@ -19,6 +19,8 @@ const initialGallery = [
 export default function AdminGaleri() {
   const [gallery, setGallery] = useState(initialGallery);
   const { toast } = useToast();
+  const [formData, setFormData] = useState({ title: "", image: "" });
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   const handleDelete = (id: number) => {
     setGallery(gallery.filter(item => item.id !== id));
@@ -26,6 +28,18 @@ export default function AdminGaleri() {
       title: "Foto Dihapus",
       description: "Foto berhasil dihapus dari galeri.",
     });
+  };
+
+  const handleAdd = () => {
+    const newItem = {
+      id: gallery.length + 1,
+      title: formData.title,
+      image: formData.image || "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&q=80"
+    };
+    setGallery([...gallery, newItem]);
+    setFormData({ title: "", image: "" });
+    setIsAddOpen(false);
+    toast({ title: "Berhasil", description: "Foto berhasil diupload." });
   };
 
   return (
@@ -36,7 +50,7 @@ export default function AdminGaleri() {
             <h1 className="text-2xl font-bold text-gray-900">Kelola Galeri</h1>
             <p className="text-gray-500 text-sm">Dokumentasi kegiatan KEMBI.</p>
           </div>
-          <Dialog>
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary hover:bg-primary/90">
                 <Plus className="w-4 h-4 mr-2" />
@@ -50,15 +64,25 @@ export default function AdminGaleri() {
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="title">Judul / Keterangan</Label>
-                  <Input id="title" placeholder="Contoh: Kegiatan Baksos" />
+                  <Input 
+                    id="title" 
+                    value={formData.title}
+                    onChange={(e) => setFormData({...formData, title: e.target.value})}
+                    placeholder="Contoh: Kegiatan Baksos" 
+                  />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="image">File Foto</Label>
-                  <Input id="image" type="file" className="cursor-pointer" />
+                  <Label htmlFor="image">File Foto (URL)</Label>
+                  <Input 
+                    id="image" 
+                    value={formData.image}
+                    onChange={(e) => setFormData({...formData, image: e.target.value})}
+                    placeholder="https://..." 
+                  />
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit" onClick={() => toast({ title: "Berhasil", description: "Foto berhasil diupload." })}>Upload</Button>
+                <Button type="submit" onClick={handleAdd}>Upload</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>

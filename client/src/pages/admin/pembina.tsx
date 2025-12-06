@@ -12,9 +12,57 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function AdminPembina() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [advisors, setAdvisors] = useState(mockAdvisors);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingAdvisor, setEditingAdvisor] = useState<any>(null);
   const { toast } = useToast();
 
-  const filteredAdvisors = mockAdvisors.filter(a => 
+  const [formData, setFormData] = useState({
+    name: "",
+    position: "",
+    image: ""
+  });
+
+  const handleDelete = (id: number, name: string) => {
+    setAdvisors(advisors.filter(a => a.id !== id));
+    toast({
+      title: "Pembina Dihapus",
+      description: `${name} telah dihapus dari daftar pembina.`,
+    });
+  };
+
+  const handleAdd = () => {
+    const newAdvisor = {
+      id: advisors.length + 1,
+      ...formData,
+      image: formData.image || "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=800&q=80"
+    };
+    setAdvisors([...advisors, newAdvisor]);
+    setFormData({ name: "", position: "", image: "" });
+    setIsAddOpen(false);
+    toast({ title: "Berhasil", description: "Data pembina berhasil disimpan." });
+  };
+
+  const handleEditClick = (advisor: any) => {
+    setEditingAdvisor(advisor);
+    setFormData({
+      name: advisor.name,
+      position: advisor.position,
+      image: advisor.image
+    });
+    setIsEditOpen(true);
+  };
+
+  const handleUpdate = () => {
+    setAdvisors(advisors.map(a => a.id === editingAdvisor.id ? { ...a, ...formData } : a));
+    setIsEditOpen(false);
+    setEditingAdvisor(null);
+    setFormData({ name: "", position: "", image: "" });
+    toast({ title: "Berhasil", description: "Data pembina berhasil diperbarui." });
+  };
+
+  const filteredAdvisors = advisors.filter(a => 
     a.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -26,7 +74,8 @@ export default function AdminPembina() {
             <h1 className="text-2xl font-bold text-gray-900">Kelola Pembina</h1>
             <p className="text-gray-500 text-sm">Daftar dewan pembina KEMBI.</p>
           </div>
-          <Dialog>
+          
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary hover:bg-primary/90">
                 <Plus className="w-4 h-4 mr-2" />
@@ -40,19 +89,72 @@ export default function AdminPembina() {
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="name">Nama Lengkap & Gelar</Label>
-                  <Input id="name" placeholder="Contoh: Dr. Ir. H. Burhanuddin, M.Sc" />
+                  <Input 
+                    id="name" 
+                    value={formData.name}
+                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    placeholder="Contoh: Dr. Ir. H. Burhanuddin, M.Sc" 
+                  />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="position">Posisi Pembina</Label>
-                  <Input id="position" placeholder="Contoh: Pembina Utama" />
+                  <Input 
+                    id="position" 
+                    value={formData.position}
+                    onChange={(e) => setFormData({...formData, position: e.target.value})}
+                    placeholder="Contoh: Pembina Utama" 
+                  />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="image">Foto URL</Label>
-                  <Input id="image" type="file" className="cursor-pointer" />
+                  <Label htmlFor="image">Foto URL (Opsional)</Label>
+                  <Input 
+                    id="image" 
+                    value={formData.image}
+                    onChange={(e) => setFormData({...formData, image: e.target.value})}
+                    placeholder="https://..." 
+                  />
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit" onClick={() => toast({ title: "Berhasil", description: "Data pembina berhasil disimpan." })}>Simpan</Button>
+                <Button type="submit" onClick={handleAdd}>Simpan</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Edit Dialog */}
+          <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Edit Data Pembina</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-name">Nama Lengkap & Gelar</Label>
+                  <Input 
+                    id="edit-name" 
+                    value={formData.name}
+                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-position">Posisi Pembina</Label>
+                  <Input 
+                    id="edit-position" 
+                    value={formData.position}
+                    onChange={(e) => setFormData({...formData, position: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-image">Foto URL</Label>
+                  <Input 
+                    id="edit-image" 
+                    value={formData.image}
+                    onChange={(e) => setFormData({...formData, image: e.target.value})}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit" onClick={handleUpdate}>Simpan Perubahan</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -103,10 +205,10 @@ export default function AdminPembina() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="cursor-pointer">
+                        <DropdownMenuItem className="cursor-pointer" onClick={() => handleEditClick(advisor)}>
                           <Pencil className="mr-2 h-4 w-4" /> Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600">
+                        <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600" onClick={() => handleDelete(advisor.id, advisor.name)}>
                           <Trash2 className="mr-2 h-4 w-4" /> Hapus
                         </DropdownMenuItem>
                       </DropdownMenuContent>

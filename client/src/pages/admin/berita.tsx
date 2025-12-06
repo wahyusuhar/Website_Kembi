@@ -14,9 +14,64 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function AdminBerita() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [news, setNews] = useState(mockNews);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingNews, setEditingNews] = useState<any>(null);
   const { toast } = useToast();
 
-  const filteredNews = mockNews.filter(n => 
+  const [formData, setFormData] = useState({
+    title: "",
+    category: "Organisasi",
+    author: "",
+    summary: "",
+    content: "",
+    image: ""
+  });
+
+  const handleDelete = (id: number, title: string) => {
+    setNews(news.filter(n => n.id !== id));
+    toast({
+      title: "Berita Dihapus",
+      description: `${title} telah dihapus dari daftar berita.`,
+    });
+  };
+
+  const handleAdd = () => {
+    const newItem = {
+      id: news.length + 1,
+      ...formData,
+      date: new Date().toISOString().split('T')[0],
+      image: formData.image || "https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80"
+    };
+    setNews([...news, newItem]);
+    setFormData({ title: "", category: "Organisasi", author: "", summary: "", content: "", image: "" });
+    setIsAddOpen(false);
+    toast({ title: "Berhasil", description: "Berita berhasil dipublikasikan." });
+  };
+
+  const handleEditClick = (item: any) => {
+    setEditingNews(item);
+    setFormData({
+      title: item.title,
+      category: item.category,
+      author: item.author,
+      summary: item.summary,
+      content: item.content,
+      image: item.image
+    });
+    setIsEditOpen(true);
+  };
+
+  const handleUpdate = () => {
+    setNews(news.map(n => n.id === editingNews.id ? { ...n, ...formData } : n));
+    setIsEditOpen(false);
+    setEditingNews(null);
+    setFormData({ title: "", category: "Organisasi", author: "", summary: "", content: "", image: "" });
+    toast({ title: "Berhasil", description: "Berita berhasil diperbarui." });
+  };
+
+  const filteredNews = news.filter(n => 
     n.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -28,7 +83,8 @@ export default function AdminBerita() {
             <h1 className="text-2xl font-bold text-gray-900">Kelola Berita</h1>
             <p className="text-gray-500 text-sm">Publikasi artikel dan informasi terbaru.</p>
           </div>
-          <Dialog>
+          
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary hover:bg-primary/90">
                 <Plus className="w-4 h-4 mr-2" />
@@ -42,43 +98,148 @@ export default function AdminBerita() {
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="title">Judul Berita</Label>
-                  <Input id="title" placeholder="Contoh: Pelantikan Pengurus Baru" />
+                  <Input 
+                    id="title" 
+                    value={formData.title}
+                    onChange={(e) => setFormData({...formData, title: e.target.value})}
+                    placeholder="Contoh: Pelantikan Pengurus Baru" 
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="category">Kategori</Label>
-                    <Select>
+                    <Select 
+                      value={formData.category} 
+                      onValueChange={(value) => setFormData({...formData, category: value})}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Pilih Kategori" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="organisasi">Organisasi</SelectItem>
-                        <SelectItem value="prestasi">Prestasi</SelectItem>
-                        <SelectItem value="kegiatan">Kegiatan</SelectItem>
-                        <SelectItem value="opini">Opini</SelectItem>
+                        <SelectItem value="Organisasi">Organisasi</SelectItem>
+                        <SelectItem value="Prestasi">Prestasi</SelectItem>
+                        <SelectItem value="Kegiatan">Kegiatan</SelectItem>
+                        <SelectItem value="Opini">Opini</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="author">Penulis</Label>
-                    <Input id="author" placeholder="Nama Penulis" />
+                    <Input 
+                      id="author" 
+                      value={formData.author}
+                      onChange={(e) => setFormData({...formData, author: e.target.value})}
+                      placeholder="Nama Penulis" 
+                    />
                   </div>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="summary">Ringkasan Singkat</Label>
-                  <Textarea id="summary" placeholder="Ringkasan untuk ditampilkan di card..." className="h-20" />
+                  <Textarea 
+                    id="summary" 
+                    value={formData.summary}
+                    onChange={(e) => setFormData({...formData, summary: e.target.value})}
+                    placeholder="Ringkasan untuk ditampilkan di card..." 
+                    className="h-20" 
+                  />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="content">Isi Berita</Label>
-                  <Textarea id="content" placeholder="Isi berita lengkap..." className="h-40" />
+                  <Textarea 
+                    id="content" 
+                    value={formData.content}
+                    onChange={(e) => setFormData({...formData, content: e.target.value})}
+                    placeholder="Isi berita lengkap..." 
+                    className="h-40" 
+                  />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="image">Gambar Utama</Label>
-                  <Input id="image" type="file" className="cursor-pointer" />
+                  <Label htmlFor="image">Gambar Utama (URL)</Label>
+                  <Input 
+                    id="image" 
+                    value={formData.image}
+                    onChange={(e) => setFormData({...formData, image: e.target.value})}
+                    placeholder="https://..." 
+                  />
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit" onClick={() => toast({ title: "Berhasil", description: "Berita berhasil dipublikasikan." })}>Publikasi</Button>
+                <Button type="submit" onClick={handleAdd}>Publikasi</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Edit Dialog */}
+          <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+            <DialogContent className="sm:max-w-[600px]">
+              <DialogHeader>
+                <DialogTitle>Edit Berita</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-title">Judul Berita</Label>
+                  <Input 
+                    id="edit-title" 
+                    value={formData.title}
+                    onChange={(e) => setFormData({...formData, title: e.target.value})}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="edit-category">Kategori</Label>
+                    <Select 
+                      value={formData.category} 
+                      onValueChange={(value) => setFormData({...formData, category: value})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Pilih Kategori" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Organisasi">Organisasi</SelectItem>
+                        <SelectItem value="Prestasi">Prestasi</SelectItem>
+                        <SelectItem value="Kegiatan">Kegiatan</SelectItem>
+                        <SelectItem value="Opini">Opini</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="edit-author">Penulis</Label>
+                    <Input 
+                      id="edit-author" 
+                      value={formData.author}
+                      onChange={(e) => setFormData({...formData, author: e.target.value})}
+                    />
+                  </div>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-summary">Ringkasan Singkat</Label>
+                  <Textarea 
+                    id="edit-summary" 
+                    value={formData.summary}
+                    onChange={(e) => setFormData({...formData, summary: e.target.value})}
+                    className="h-20" 
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-content">Isi Berita</Label>
+                  <Textarea 
+                    id="edit-content" 
+                    value={formData.content}
+                    onChange={(e) => setFormData({...formData, content: e.target.value})}
+                    className="h-40" 
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-image">Gambar Utama (URL)</Label>
+                  <Input 
+                    id="edit-image" 
+                    value={formData.image}
+                    onChange={(e) => setFormData({...formData, image: e.target.value})}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit" onClick={handleUpdate}>Simpan Perubahan</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -134,10 +295,10 @@ export default function AdminBerita() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="cursor-pointer">
+                        <DropdownMenuItem className="cursor-pointer" onClick={() => handleEditClick(item)}>
                           <Pencil className="mr-2 h-4 w-4" /> Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600">
+                        <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600" onClick={() => handleDelete(item.id, item.title)}>
                           <Trash2 className="mr-2 h-4 w-4" /> Hapus
                         </DropdownMenuItem>
                       </DropdownMenuContent>

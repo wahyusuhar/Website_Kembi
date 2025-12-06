@@ -12,16 +12,51 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function AdminPengurus() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [officers, setOfficers] = useState(mockOfficers);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingOfficer, setEditingOfficer] = useState<any>(null);
+  
+  // Form State
+  const [formData, setFormData] = useState({ name: "", position: "", image: "" });
+
   const { toast } = useToast();
 
-  const handleDelete = (name: string) => {
+  const handleDelete = (id: number, name: string) => {
+    setOfficers(officers.filter(o => o.id !== id));
     toast({
       title: "Pengurus Dihapus",
       description: `${name} telah dihapus dari daftar pengurus.`,
     });
   };
 
-  const filteredOfficers = mockOfficers.filter(o => 
+  const handleAdd = () => {
+    const newOfficer = {
+      id: officers.length + 1,
+      ...formData,
+      image: formData.image || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80" // Default image if empty
+    };
+    setOfficers([...officers, newOfficer]);
+    setFormData({ name: "", position: "", image: "" });
+    setIsAddOpen(false);
+    toast({ title: "Berhasil", description: "Data pengurus berhasil ditambahkan." });
+  };
+
+  const handleEditClick = (officer: any) => {
+    setEditingOfficer(officer);
+    setFormData({ name: officer.name, position: officer.position, image: officer.image });
+    setIsEditOpen(true);
+  };
+
+  const handleUpdate = () => {
+    setOfficers(officers.map(o => o.id === editingOfficer.id ? { ...o, ...formData } : o));
+    setIsEditOpen(false);
+    setEditingOfficer(null);
+    setFormData({ name: "", position: "", image: "" });
+    toast({ title: "Berhasil", description: "Data pengurus berhasil diperbarui." });
+  };
+
+  const filteredOfficers = officers.filter(o => 
     o.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
     o.position.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -34,7 +69,8 @@ export default function AdminPengurus() {
             <h1 className="text-2xl font-bold text-gray-900">Kelola Pengurus</h1>
             <p className="text-gray-500 text-sm">Daftar struktur kepengurusan KEMBI saat ini.</p>
           </div>
-          <Dialog>
+          
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary hover:bg-primary/90">
                 <Plus className="w-4 h-4 mr-2" />
@@ -48,19 +84,72 @@ export default function AdminPengurus() {
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="name">Nama Lengkap</Label>
-                  <Input id="name" placeholder="Contoh: Ahmad Fauzan" />
+                  <Input 
+                    id="name" 
+                    value={formData.name} 
+                    onChange={(e) => setFormData({...formData, name: e.target.value})} 
+                    placeholder="Contoh: Ahmad Fauzan" 
+                  />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="position">Jabatan</Label>
-                  <Input id="position" placeholder="Contoh: Ketua Departemen PSDM" />
+                  <Input 
+                    id="position" 
+                    value={formData.position} 
+                    onChange={(e) => setFormData({...formData, position: e.target.value})} 
+                    placeholder="Contoh: Ketua Departemen PSDM" 
+                  />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="image">Foto URL</Label>
-                  <Input id="image" type="file" className="cursor-pointer" />
+                  <Label htmlFor="image">Foto URL (Opsional)</Label>
+                  <Input 
+                    id="image" 
+                    value={formData.image} 
+                    onChange={(e) => setFormData({...formData, image: e.target.value})} 
+                    placeholder="https://..." 
+                  />
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit" onClick={() => toast({ title: "Berhasil", description: "Data pengurus berhasil ditambahkan." })}>Simpan Data</Button>
+                <Button type="submit" onClick={handleAdd}>Simpan Data</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Edit Dialog */}
+          <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Edit Data Pengurus</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-name">Nama Lengkap</Label>
+                  <Input 
+                    id="edit-name" 
+                    value={formData.name} 
+                    onChange={(e) => setFormData({...formData, name: e.target.value})} 
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-position">Jabatan</Label>
+                  <Input 
+                    id="edit-position" 
+                    value={formData.position} 
+                    onChange={(e) => setFormData({...formData, position: e.target.value})} 
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-image">Foto URL</Label>
+                  <Input 
+                    id="edit-image" 
+                    value={formData.image} 
+                    onChange={(e) => setFormData({...formData, image: e.target.value})} 
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit" onClick={handleUpdate}>Simpan Perubahan</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -111,10 +200,10 @@ export default function AdminPengurus() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="cursor-pointer">
+                        <DropdownMenuItem className="cursor-pointer" onClick={() => handleEditClick(officer)}>
                           <Pencil className="mr-2 h-4 w-4" /> Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600" onClick={() => handleDelete(officer.name)}>
+                        <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600" onClick={() => handleDelete(officer.id, officer.name)}>
                           <Trash2 className="mr-2 h-4 w-4" /> Hapus
                         </DropdownMenuItem>
                       </DropdownMenuContent>

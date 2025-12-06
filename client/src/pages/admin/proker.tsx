@@ -14,9 +14,62 @@ import { cn } from "@/lib/utils";
 
 export default function AdminProker() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [prokers, setProkers] = useState(mockProgramKerja);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingProker, setEditingProker] = useState<any>(null);
   const { toast } = useToast();
 
-  const filteredProker = mockProgramKerja.filter(p => 
+  const [formData, setFormData] = useState({
+    title: "",
+    date: "",
+    status: "Upcoming",
+    description: "",
+    image: ""
+  });
+
+  const handleDelete = (id: number, title: string) => {
+    setProkers(prokers.filter(p => p.id !== id));
+    toast({
+      title: "Program Dihapus",
+      description: `${title} telah dihapus dari daftar program kerja.`,
+    });
+  };
+
+  const handleAdd = () => {
+    const newProker = {
+      id: prokers.length + 1,
+      ...formData,
+      image: formData.image || "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&q=80",
+      status: formData.status as any
+    };
+    setProkers([...prokers, newProker]);
+    setFormData({ title: "", date: "", status: "Upcoming", description: "", image: "" });
+    setIsAddOpen(false);
+    toast({ title: "Berhasil", description: "Program kerja baru disimpan." });
+  };
+
+  const handleEditClick = (proker: any) => {
+    setEditingProker(proker);
+    setFormData({
+      title: proker.title,
+      date: proker.date,
+      status: proker.status,
+      description: proker.description,
+      image: proker.image
+    });
+    setIsEditOpen(true);
+  };
+
+  const handleUpdate = () => {
+    setProkers(prokers.map(p => p.id === editingProker.id ? { ...p, ...formData, status: formData.status as any } : p));
+    setIsEditOpen(false);
+    setEditingProker(null);
+    setFormData({ title: "", date: "", status: "Upcoming", description: "", image: "" });
+    toast({ title: "Berhasil", description: "Program kerja berhasil diperbarui." });
+  };
+
+  const filteredProker = prokers.filter(p => 
     p.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -28,7 +81,8 @@ export default function AdminProker() {
             <h1 className="text-2xl font-bold text-gray-900">Kelola Program Kerja</h1>
             <p className="text-gray-500 text-sm">Manajemen kegiatan dan acara KEMBI.</p>
           </div>
-          <Dialog>
+          
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary hover:bg-primary/90">
                 <Plus className="w-4 h-4 mr-2" />
@@ -42,38 +96,126 @@ export default function AdminProker() {
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="title">Nama Kegiatan</Label>
-                  <Input id="title" placeholder="Contoh: Festival Budaya Jambi" />
+                  <Input 
+                    id="title" 
+                    value={formData.title} 
+                    onChange={(e) => setFormData({...formData, title: e.target.value})}
+                    placeholder="Contoh: Festival Budaya Jambi" 
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="date">Tanggal Pelaksanaan</Label>
-                    <Input id="date" type="date" />
+                    <Input 
+                      id="date" 
+                      type="date" 
+                      value={formData.date}
+                      onChange={(e) => setFormData({...formData, date: e.target.value})}
+                    />
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="status">Status</Label>
-                    <Select>
+                    <Select 
+                      value={formData.status} 
+                      onValueChange={(value) => setFormData({...formData, status: value})}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Pilih status" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="upcoming">Upcoming</SelectItem>
-                        <SelectItem value="ongoing">Ongoing</SelectItem>
-                        <SelectItem value="completed">Completed</SelectItem>
+                        <SelectItem value="Upcoming">Upcoming</SelectItem>
+                        <SelectItem value="Ongoing">Ongoing</SelectItem>
+                        <SelectItem value="Completed">Completed</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="desc">Deskripsi Singkat</Label>
-                  <Input id="desc" placeholder="Jelaskan kegiatan ini..." />
+                  <Input 
+                    id="desc" 
+                    value={formData.description}
+                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                    placeholder="Jelaskan kegiatan ini..." 
+                  />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="image">Banner Kegiatan</Label>
-                  <Input id="image" type="file" className="cursor-pointer" />
+                  <Label htmlFor="image">Banner Kegiatan (URL)</Label>
+                  <Input 
+                    id="image" 
+                    value={formData.image}
+                    onChange={(e) => setFormData({...formData, image: e.target.value})}
+                    placeholder="https://..." 
+                  />
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit" onClick={() => toast({ title: "Berhasil", description: "Program kerja baru disimpan." })}>Simpan Program</Button>
+                <Button type="submit" onClick={handleAdd}>Simpan Program</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Edit Dialog */}
+          <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+            <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                <DialogTitle>Edit Program Kerja</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-title">Nama Kegiatan</Label>
+                  <Input 
+                    id="edit-title" 
+                    value={formData.title} 
+                    onChange={(e) => setFormData({...formData, title: e.target.value})}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="edit-date">Tanggal Pelaksanaan</Label>
+                    <Input 
+                      id="edit-date" 
+                      type="date" 
+                      value={formData.date}
+                      onChange={(e) => setFormData({...formData, date: e.target.value})}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="edit-status">Status</Label>
+                    <Select 
+                      value={formData.status} 
+                      onValueChange={(value) => setFormData({...formData, status: value})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Pilih status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Upcoming">Upcoming</SelectItem>
+                        <SelectItem value="Ongoing">Ongoing</SelectItem>
+                        <SelectItem value="Completed">Completed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-desc">Deskripsi Singkat</Label>
+                  <Input 
+                    id="edit-desc" 
+                    value={formData.description}
+                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="edit-image">Banner Kegiatan (URL)</Label>
+                  <Input 
+                    id="edit-image" 
+                    value={formData.image}
+                    onChange={(e) => setFormData({...formData, image: e.target.value})}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit" onClick={handleUpdate}>Simpan Perubahan</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -137,10 +279,10 @@ export default function AdminProker() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="cursor-pointer">
+                        <DropdownMenuItem className="cursor-pointer" onClick={() => handleEditClick(proker)}>
                           <Pencil className="mr-2 h-4 w-4" /> Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600">
+                        <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600" onClick={() => handleDelete(proker.id, proker.title)}>
                           <Trash2 className="mr-2 h-4 w-4" /> Hapus
                         </DropdownMenuItem>
                       </DropdownMenuContent>

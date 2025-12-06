@@ -9,10 +9,16 @@ import About from "@/pages/about";
 import Structure from "@/pages/structure";
 import Program from "@/pages/program";
 import Contact from "@/pages/contact";
+import Register from "@/pages/register";
 import AdminLogin from "@/pages/admin-login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminPengurus from "@/pages/admin/pengurus";
 import AdminProker from "@/pages/admin/proker";
+import AdminBerita from "@/pages/admin/berita";
+import AdminGaleri from "@/pages/admin/galeri";
+import AdminPembina from "@/pages/admin/pembina";
+import AdminMember from "@/pages/admin/member";
+import AdminPesan from "@/pages/admin/pesan";
 
 // Placeholder pages for routes not yet implemented
 const PlaceholderPage = ({ title }: { title: string }) => (
@@ -34,16 +40,21 @@ function Router() {
       <Route path="/struktur" component={Structure} />
       <Route path="/program" component={Program} />
       <Route path="/kontak" component={Contact} />
+      <Route path="/daftar" component={Register} />
       
       <Route path="/berita" component={() => <PlaceholderPage title="Berita & Artikel" />} />
       <Route path="/galeri" component={() => <PlaceholderPage title="Galeri Foto" />} />
-      <Route path="/daftar" component={() => <PlaceholderPage title="Pendaftaran Anggota" />} />
       
       {/* Admin Routes */}
       <Route path="/admin-login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/pengurus" component={AdminPengurus} />
       <Route path="/admin/proker" component={AdminProker} />
+      <Route path="/admin/berita" component={AdminBerita} />
+      <Route path="/admin/galeri" component={AdminGaleri} />
+      <Route path="/admin/pembina" component={AdminPembina} />
+      <Route path="/admin/member" component={AdminMember} />
+      <Route path="/admin/pesan" component={AdminPesan} />
       
       {/* Fallback */}
       <Route component={NotFound} />

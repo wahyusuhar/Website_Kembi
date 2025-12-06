@@ -4,68 +4,121 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Calendar, Users, Award, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { mockNews, mockProgramKerja } from "@/lib/mock-data";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
 
-// Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
+// Import Assets
+import bg1 from "@assets/stock_images/university_students__93ac6e67.jpg";
+import bg2 from "@assets/stock_images/seminar_presentation_11c4a759.jpg";
+import bg3 from "@assets/stock_images/community_service_vo_7a2a3090.jpg";
+
+const heroSlides = [
+  {
+    id: 1,
+    image: bg1,
+    title: "Bersatu Membangun Jambi & Indonesia",
+    subtitle: "Wadah aspirasi dan kreativitas mahasiswa Jambi untuk menciptakan dampak positif melalui kolaborasi, inovasi, dan pengabdian masyarakat."
+  },
+  {
+    id: 2,
+    image: bg2,
+    title: "Kembangkan Potensi & Kepemimpinan",
+    subtitle: "Melalui berbagai seminar, pelatihan, dan forum diskusi yang membangun karakter intelektual muda Jambi."
+  },
+  {
+    id: 3,
+    image: bg3,
+    title: "Mengabdi Untuk Negeri",
+    subtitle: "Turun langsung ke masyarakat sebagai wujud nyata tridharma perguruan tinggi untuk kesejahteraan bersama."
   }
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 }
-};
+];
 
 export default function Home() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Navbar />
       
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden bg-primary">
-        {/* Abstract Background Shapes */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-20 -right-20 w-[600px] h-[600px] bg-blue-600/30 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-indigo-900/40 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+      {/* Hero Section with Slideshow */}
+      <section className="relative min-h-[100vh] flex items-center pt-20 overflow-hidden bg-primary">
+        
+        {/* Background Slideshow */}
+        <div className="absolute inset-0 z-0">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentSlide}
+              initial={{ opacity: 0, scale: 1.1 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.5 }}
+              className="absolute inset-0"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/80 to-primary/60 z-10" />
+              <img 
+                src={heroSlides[currentSlide].image} 
+                alt="Hero Background" 
+                className="w-full h-full object-cover"
+              />
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        <div className="container mx-auto px-4 md:px-6 relative z-10 text-white">
-          <div className="max-w-3xl">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm mb-6">
-                <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-                <span className="text-xs font-medium tracking-wider uppercase">Selamat Datang di KEMBI</span>
-              </div>
-              <h1 className="text-5xl md:text-7xl font-heading font-bold leading-tight mb-6">
-                Bersatu Membangun <span className="text-secondary">Jambi</span> & Indonesia
-              </h1>
-              <p className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl leading-relaxed">
-                Wadah aspirasi dan kreativitas mahasiswa Jambi untuk menciptakan dampak positif melalui kolaborasi, inovasi, dan pengabdian masyarakat.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/profil">
-                  <Button size="lg" className="bg-secondary text-primary hover:bg-white font-semibold text-base px-8 h-12">
-                    Tentang Kami
-                  </Button>
-                </Link>
-                <Link href="/program">
-                  <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 font-medium text-base px-8 h-12">
-                    Program Kerja
-                  </Button>
-                </Link>
-              </div>
-            </motion.div>
+        <div className="container mx-auto px-4 md:px-6 relative z-20 text-white pt-12">
+          <div className="max-w-4xl">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentSlide}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm mb-6">
+                  <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+                  <span className="text-xs font-medium tracking-wider uppercase">Selamat Datang di KEMBI</span>
+                </div>
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-heading font-bold leading-tight mb-6 drop-shadow-lg">
+                  {heroSlides[currentSlide].title}
+                </h1>
+                <p className="text-lg md:text-xl text-white/90 mb-8 max-w-2xl leading-relaxed drop-shadow-md">
+                  {heroSlides[currentSlide].subtitle}
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Link href="/profil">
+                    <Button size="lg" className="bg-secondary text-primary hover:bg-white font-semibold text-base px-8 h-14 rounded-full">
+                      Tentang Kami
+                    </Button>
+                  </Link>
+                  <Link href="/program">
+                    <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 font-medium text-base px-8 h-14 rounded-full backdrop-blur-sm">
+                      Program Kerja
+                    </Button>
+                  </Link>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Slide Indicators */}
+          <div className="absolute bottom-10 right-4 md:right-10 flex gap-2 z-30">
+            {heroSlides.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentSlide(index)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  index === currentSlide ? "w-8 bg-secondary" : "w-2 bg-white/30 hover:bg-white/50"
+                }`}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
           </div>
         </div>
       </section>
@@ -77,25 +130,25 @@ export default function Home() {
             <div className="order-2 md:order-1">
               <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-6 mt-12">
-                  <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-                    <Users className="w-10 h-10 text-primary mb-4" />
+                  <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
+                    <Users className="w-10 h-10 text-primary mb-4 group-hover:scale-110 transition-transform" />
                     <h3 className="text-3xl font-bold text-gray-900 mb-1">500+</h3>
                     <p className="text-gray-600 text-sm">Anggota Aktif</p>
                   </div>
-                  <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-                    <Calendar className="w-10 h-10 text-primary mb-4" />
+                  <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
+                    <Calendar className="w-10 h-10 text-primary mb-4 group-hover:scale-110 transition-transform" />
                     <h3 className="text-3xl font-bold text-gray-900 mb-1">24+</h3>
                     <p className="text-gray-600 text-sm">Program Tahunan</p>
                   </div>
                 </div>
                 <div className="space-y-6">
-                  <div className="bg-primary p-6 rounded-2xl shadow-lg shadow-primary/20 text-white">
-                    <Award className="w-10 h-10 text-secondary mb-4" />
+                  <div className="bg-primary p-6 rounded-2xl shadow-lg shadow-primary/20 text-white group hover:-translate-y-1 transition-transform">
+                    <Award className="w-10 h-10 text-secondary mb-4 group-hover:scale-110 transition-transform" />
                     <h3 className="text-3xl font-bold text-white mb-1">12+</h3>
                     <p className="text-white/80 text-sm">Penghargaan Nasional</p>
                   </div>
-                  <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-                    <Users className="w-10 h-10 text-primary mb-4" />
+                  <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
+                    <Users className="w-10 h-10 text-primary mb-4 group-hover:scale-110 transition-transform" />
                     <h3 className="text-3xl font-bold text-gray-900 mb-1">50+</h3>
                     <p className="text-gray-600 text-sm">Alumni Sukses</p>
                   </div>
